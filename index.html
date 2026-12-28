@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Management Tool</title>
+<style>
+body{font-family:Arial;margin:0;background:#eef2f7}
+header{background:#4f46e5;color:white;padding:16px;text-align:center}
+.box{background:white;margin:12px;padding:15px;border-radius:12px}
+input,select{width:96%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#4f46e5;color:white;border:0;padding:10px 14px;border-radius:20px;font-weight:bold;margin:3px}
+.col{margin:12px}
+.col h3{padding:10px;border-radius:8px;color:white}
+.todo h3{background:#f59e0b}.doing h3{background:#3b82f6}.done h3{background:#22c55e}
+.task{background:white;padding:12px;margin:8px 0;border-radius:10px;box-shadow:0 1px 4px #ccc}
+.small{color:#555;font-size:13px}
+</style>
+</head>
+<body>
+<header><h2>My Project Board</h2><p>Create, assign and track your tasks</p></header>
+<div class="box">
+<h3>Add New Task</h3>
+<input id="title" placeholder="Task ka naam, jaise Website banana">
+<input id="person" placeholder="Kisko diya hai? Naam likho">
+<input id="date" type="date">
+<select id="priority"><option>High Priority</option><option>Medium Priority</option><option>Low Priority</option></select>
+<button onclick="addTask()">Add Task</button>
+</div>
+<div class="col todo"><h3>To Do</h3><div id="todo"></div></div>
+<div class="col doing"><h3>Doing</h3><div id="doing"></div></div>
+<div class="col done"><h3>Done</h3><div id="done"></div></div>
+<script>
+var tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+if(tasks.length==0){
+tasks=[
+{title:"Website ka design banana",person:"Jyoti",date:"",priority:"High Priority",status:"todo"},
+{title:"Login page banana",person:"Rahul",date:"",priority:"Medium Priority",status:"doing"},
+{title:"Project submit karna",person:"Jyoti",date:"",priority:"High Priority",status:"done"}
+];
+}
+function save(){localStorage.setItem("tasks",JSON.stringify(tasks));}
+function show(){
+var ids=["todo","doing","done"];
+for(var j=0;j<3;j++){document.getElementById(ids[j]).innerHTML="";}
+for(var i=0;i<tasks.length;i++){
+var t=tasks[i];
+var html='<div class="task"><b>'+t.title+'</b><p class="small">Assigned to: '+t.person+'<br>'+t.priority+(t.date?'<br>Due: '+t.date:'')+'</p>';
+if(t.status=="todo")html+='<button onclick="move('+i+',\'doing\')">Start Karo</button>';
+if(t.status=="doing")html+='<button onclick="move('+i+',\'done\')">Done Karo</button>';
+html+='<button onclick="del('+i+')" style="background:#ef4444">Delete</button></div>';
+document.getElementById(t.status).innerHTML+=html;
+}
+save();
+}
+function addTask(){
+var title=document.getElementById("title").value;
+if(title==""){alert("Pehle task ka naam likho");return;}
+tasks.push({title:title,person:document.getElementById("person").value||"Me",date:document.getElementById("date").value,priority:document.getElementById("priority").value,status:"todo"});
+document.getElementById("title").value="";document.getElementById("person").value="";
+show();alert("Task add ho gaya");
+}
+function move(i,s){tasks[i].status=s;show();}
+function del(i){tasks.splice(i,1);show();}
+show();
+</script>
+</body>
+</html>
